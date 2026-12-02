@@ -1,7 +1,7 @@
 name: lifeloop
 description: Aplikasi belajar dan jadwal hidup dari bangun sampai tidur.
 publish_to: "none"
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -12,6 +12,8 @@ dependencies:
   intl: any
   google_fonts: ^6.2.1
   supabase_flutter: ^2.8.0
+  flutter_local_notifications: ^17.2.4
+  timezone: ^0.9.4
 
 dev_dependencies:
   flutter_test:

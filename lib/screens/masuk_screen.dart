@@ -27,6 +27,7 @@ class _MasukScreenState extends State<MasukScreen> {
     super.dispose();
   }
 
+  /// Berpindah ke beranda dilakukan oleh pendengar login di app.dart.
   Future<void> _selesai(Future<String?> Function() aksi) async {
     setState(() {
       _memproses = true;
@@ -34,12 +35,10 @@ class _MasukScreenState extends State<MasukScreen> {
     });
     final galat = await aksi();
     if (!mounted) return;
-    setState(() => _memproses = false);
-    if (galat == null) {
-      Navigator.of(context).pushReplacementNamed(Rute.beranda);
-    } else {
-      setState(() => _galat = galat);
-    }
+    setState(() {
+      _memproses = false;
+      _galat = galat;
+    });
   }
 
   void _masuk() {
@@ -157,15 +156,6 @@ class _MasukScreenState extends State<MasukScreen> {
                         ],
                       ),
                     ),
-                    if (!AuthService.terhubung)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Text(
-                          'Mode demo: Supabase belum dihubungkan, jadi semua login dianggap berhasil.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 12, color: p.teksRedup),
-                        ),
-                      ),
                   ],
                 ),
               ),

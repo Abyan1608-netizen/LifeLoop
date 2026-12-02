@@ -40,14 +40,19 @@ class _DaftarScreenState extends State<DaftarScreen> {
       _memproses = true;
       _galat = null;
     });
-    final galat = await AuthService.instance
+    final hasil = await AuthService.instance
         .daftar(_nama.text.trim(), _email.text.trim(), _sandi.text);
     if (!mounted) return;
-    setState(() => _memproses = false);
-    if (galat == null) {
-      Navigator.of(context).pushReplacementNamed(Rute.beranda);
-    } else {
-      setState(() => _galat = galat);
+    setState(() {
+      _memproses = false;
+      _galat = hasil.galat;
+    });
+    // Bila akun langsung aktif, pendengar login di app.dart yang memindahkan layar.
+    if (hasil.galat == null && hasil.perluKonfirmasi) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Akun dibuat. Buka email untuk konfirmasi, lalu masuk.'),
+      ));
+      Navigator.of(context).pushReplacementNamed(Rute.masuk);
     }
   }
 

@@ -61,6 +61,13 @@ ThemeData buildTema(Palet p) {
       error: p.aksenTua,
     ),
     textTheme: teksTema,
+    appBarTheme: AppBarTheme(
+      backgroundColor: p.aksen,
+      foregroundColor: p.teks,
+      centerTitle: true,
+      titleTextStyle: GoogleFonts.nunito(
+          fontSize: 20, fontWeight: FontWeight.w800, color: p.teks),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: p.aksen,

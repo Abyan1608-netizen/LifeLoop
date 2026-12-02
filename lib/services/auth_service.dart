@@ -1,85 +1,85 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Masuk, daftar, dan keluar.
+class HasilDaftar {
+  const HasilDaftar({this.galat, this.perluKonfirmasi = false});
+  final String? galat;
+
+  /// True bila Supabase meminta akun dikonfirmasi lewat email dulu.
+  final bool perluKonfirmasi;
+}
+
+/// Masuk, daftar, dan keluar lewat Supabase.
 ///
-/// Kunci Supabase diberikan saat menjalankan aplikasi, tidak disimpan di kode:
+/// Kunci diberikan saat menjalankan aplikasi, tidak disimpan di kode:
 ///   flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
-/// Tanpa kunci, aplikasi berjalan dalam mode demo (semua login dianggap berhasil)
-/// supaya tampilan bisa dicoba dulu.
 class AuthService {
   AuthService._();
   static final AuthService instance = AuthService._();
 
   static const _url = String.fromEnvironment('SUPABASE_URL');
   static const _kunci = String.fromEnvironment('SUPABASE_ANON_KEY');
+  static const alamatKembali = 'io.supabase.lifeloop://login-callback/';
 
   static bool get terhubung => _url.isNotEmpty && _kunci.isNotEmpty;
 
-  bool _demoMasuk = false;
+  SupabaseClient get _db => Supabase.instance.client;
 
   Future<void> mulai() async {
-    if (terhubung) {
-      await Supabase.initialize(url: _url, anonKey: _kunci);
-    }
+    await Supabase.initialize(url: _url, anonKey: _kunci);
   }
 
-  bool get sudahMasuk => terhubung
-      ? Supabase.instance.client.auth.currentSession != null
-      : _demoMasuk;
+  bool get sudahMasuk => _db.auth.currentSession != null;
+
+  Stream<AuthState> get perubahan => _db.auth.onAuthStateChange;
 
   /// Mengembalikan pesan galat, atau null bila berhasil.
   Future<String?> masuk(String email, String sandi) async {
-    if (!terhubung) {
-      _demoMasuk = true;
-      return null;
-    }
     try {
-      await Supabase.instance.client.auth
-          .signInWithPassword(email: email, password: sandi);
+      await _db.auth.signInWithPassword(email: email, password: sandi);
       return null;
     } on AuthException catch (e) {
-      return e.message;
+      return _terjemah(e.message);
     } catch (_) {
       return 'Tidak bisa terhubung. Periksa koneksi internet.';
     }
   }
 
-  Future<String?> daftar(String nama, String email, String sandi) async {
-    if (!terhubung) {
-      _demoMasuk = true;
-      return null;
-    }
+  Future<HasilDaftar> daftar(String nama, String email, String sandi) async {
     try {
-      await Supabase.instance.client.auth
+      final r = await _db.auth
           .signUp(email: email, password: sandi, data: {'nama': nama});
-      return null;
+      return HasilDaftar(perluKonfirmasi: r.session == null);
     } on AuthException catch (e) {
-      return e.message;
+      return HasilDaftar(galat: _terjemah(e.message));
     } catch (_) {
-      return 'Tidak bisa terhubung. Periksa koneksi internet.';
+      return const HasilDaftar(
+          galat: 'Tidak bisa terhubung. Periksa koneksi internet.');
     }
   }
 
+  /// Membuka halaman Google di browser. Hasilnya diterima lewat [perubahan].
   Future<String?> masukDenganGoogle() async {
-    if (!terhubung) {
-      _demoMasuk = true;
-      return null;
-    }
     try {
-      await Supabase.instance.client.auth.signInWithOAuth(OAuthProvider.google);
+      await _db.auth
+          .signInWithOAuth(OAuthProvider.google, redirectTo: alamatKembali);
       return null;
     } on AuthException catch (e) {
-      return e.message;
+      return _terjemah(e.message);
     } catch (_) {
       return 'Masuk dengan Google belum bisa dipakai.';
     }
   }
 
-  Future<void> keluar() async {
-    if (!terhubung) {
-      _demoMasuk = false;
-      return;
+  Future<void> keluar() => _db.auth.signOut();
+
+  String _terjemah(String pesan) {
+    final p = pesan.toLowerCase();
+    if (p.contains('invalid login')) return 'Email atau kata sandi salah.';
+    if (p.contains('already registered')) return 'Email ini sudah terdaftar.';
+    if (p.contains('email not confirmed')) {
+      return 'Email belum dikonfirmasi. Buka email dari kami dulu.';
     }
-    await Supabase.instance.client.auth.signOut();
+    if (p.contains('password')) return 'Kata sandi belum memenuhi syarat.';
+    return pesan;
   }
 }
