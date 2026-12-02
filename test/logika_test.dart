@@ -22,6 +22,18 @@ void main() {
     expect(buatPesan(p, Situasi.pagi), isNot(contains('{s}')));
   });
 
+  test('gaya santai dan cinta mengikuti jenis kelamin, tanpa kata sisa', () {
+    const l = Pengaturan(nama: 'Raihan', gender: Gender.laki, gaya: Gaya.santai);
+    const w = Pengaturan(nama: 'Sari', gender: Gender.perempuan, gaya: Gaya.cinta);
+    for (final s in Situasi.values) {
+      for (var i = 0; i < 20; i++) {
+        expect(buatPesan(l, s), allOf(isNot(contains('{')), isNot(contains('}'))));
+        expect(buatPesan(w, s), allOf(isNot(contains('{')), isNot(contains('}'))));
+      }
+    }
+    expect(buatPesan(l, Situasi.berhasil), isNot(contains('Kak')));
+  });
+
   test('streak dihitung berturut-turut dari hari ini', () {
     final hari = DateTime(2026, 12, 3);
     final data = [
