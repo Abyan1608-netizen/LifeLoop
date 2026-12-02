@@ -14,72 +14,79 @@ Future<void> tampilkanSelamat(
 }) {
   return showDialog<void>(
     context: context,
+    useSafeArea: false,
     builder: (c) {
       final p = c.palet;
-      return Dialog(
-        backgroundColor: p.latar,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            const Positioned.fill(child: IgnorePointer(child: Konfeti())),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 84,
-                    height: 84,
-                    decoration:
-                        BoxDecoration(color: p.aksen, shape: BoxShape.circle),
-                    child: Icon(Icons.celebration_rounded,
-                        size: 44, color: p.teks),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(judul,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 24, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 8),
-                  Text(pesan,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.w700)),
-                  for (final k in lencana)
-                    if (semuaLencana[k] != null)
-                      Container(
-                        margin: const EdgeInsets.only(top: 14),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: p.aksen2,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(semuaLencana[k]!.ikon, color: p.teks),
-                            const SizedBox(width: 10),
-                            Flexible(
-                              child: Text(
-                                'Lencana baru: ${semuaLencana[k]!.nama}',
-                                style: const TextStyle(
-                                    fontSize: 15, fontWeight: FontWeight.w800),
+      // Kertas warna digambar di seluruh layar (di belakang dan di depan kartu),
+      // jadi jatuh sampai ke bawah layar dan tidak terpotong kartu.
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Center(
+            child: Dialog(
+              backgroundColor: p.latar,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(28)),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 32, 24, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 84,
+                      height: 84,
+                      decoration: BoxDecoration(
+                          color: p.aksen, shape: BoxShape.circle),
+                      child: Icon(Icons.celebration_rounded,
+                          size: 44, color: p.teks),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(judul,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontSize: 24, fontWeight: FontWeight.w800)),
+                    const SizedBox(height: 8),
+                    Text(pesan,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w700)),
+                    for (final k in lencana)
+                      if (semuaLencana[k] != null)
+                        Container(
+                          margin: const EdgeInsets.only(top: 14),
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: p.aksen2,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(semuaLencana[k]!.ikon, color: p.teks),
+                              const SizedBox(width: 10),
+                              Flexible(
+                                child: Text(
+                                  'Lencana baru: ${semuaLencana[k]!.nama}',
+                                  style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: () => Navigator.of(c).pop(),
-                    child: const Text('Lanjut'),
-                  ),
-                ],
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      onPressed: () => Navigator.of(c).pop(),
+                      child: const Text('Lanjut'),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+          const Positioned.fill(child: IgnorePointer(child: Konfeti())),
+        ],
       );
     },
   );
@@ -121,7 +128,7 @@ class _KonfetiState extends State<Konfeti> with SingleTickerProviderStateMixin {
     _butir = List.generate(40, (_) => _Butir(r));
     _anim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 3000),
+      duration: const Duration(milliseconds: 3500),
     )..forward();
   }
 

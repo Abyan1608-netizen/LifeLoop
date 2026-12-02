@@ -32,27 +32,10 @@ class _ProfilScreenState extends State<ProfilScreen> {
   }
 
   Future<void> _ubahNama(Pengaturan p) async {
-    final c = TextEditingController(text: p.nama);
     final hasil = await showDialog<String>(
       context: context,
-      builder: (d) => AlertDialog(
-        title: const Text('Nama'),
-        content: TextField(
-          controller: c,
-          autofocus: true,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(hintText: 'Nama panggilan'),
-        ),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(d), child: const Text('Batal')),
-          TextButton(
-              onPressed: () => Navigator.pop(d, c.text.trim()),
-              child: const Text('Simpan')),
-        ],
-      ),
+      builder: (_) => _DialogNama(awal: p.nama),
     );
-    c.dispose();
     if (hasil != null && hasil.isNotEmpty) _ubah(p.salin(nama: hasil));
   }
 
@@ -450,4 +433,45 @@ class _Bulat extends StatelessWidget {
           border: Border.all(color: context.palet.garis, width: 1.5),
         ),
       );
+}
+
+
+/// Dialog ubah nama; kolom isiannya dibuang oleh dialog ini sendiri.
+class _DialogNama extends StatefulWidget {
+  const _DialogNama({required this.awal});
+  final String awal;
+
+  @override
+  State<_DialogNama> createState() => _DialogNamaState();
+}
+
+class _DialogNamaState extends State<_DialogNama> {
+  late final TextEditingController _c = TextEditingController(text: widget.awal);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Nama'),
+      content: TextField(
+        controller: _c,
+        autofocus: true,
+        textCapitalization: TextCapitalization.words,
+        decoration: const InputDecoration(hintText: 'Nama panggilan'),
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Batal')),
+        TextButton(
+            onPressed: () => Navigator.of(context).pop(_c.text.trim()),
+            child: const Text('Simpan')),
+      ],
+    );
+  }
 }

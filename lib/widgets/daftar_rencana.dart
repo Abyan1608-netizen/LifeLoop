@@ -53,51 +53,13 @@ class _DaftarRencanaState extends State<DaftarRencana> {
   }
 
   Future<void> _tambah() async {
-    final judulC = TextEditingController();
-    var jam = const TimeOfDay(hour: 8, minute: 0);
-    final ok = await showDialog<bool>(
+    final hasil = await showDialog<(String, String)>(
       context: context,
-      builder: (c) => StatefulBuilder(
-        builder: (c, setD) => AlertDialog(
-          title: const Text('Tambah kegiatan'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: judulC,
-                autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(hintText: 'Nama kegiatan'),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton.icon(
-                onPressed: () async {
-                  final t =
-                      await showTimePicker(context: c, initialTime: jam);
-                  if (t != null) setD(() => jam = t);
-                },
-                icon: const Icon(Icons.schedule_rounded),
-                label: Text('${dua(jam.hour)}:${dua(jam.minute)}'),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(c, false),
-                child: const Text('Batal')),
-            TextButton(
-                onPressed: () => Navigator.pop(c, true),
-                child: const Text('Simpan')),
-          ],
-        ),
-      ),
+      builder: (_) => const _DialogTambah(),
     );
-    final judul = judulC.text.trim();
-    judulC.dispose();
-    if (ok != true || judul.isEmpty || !mounted) return;
+    if (hasil == null || !mounted) return;
     try {
-      await DataService.i.tambahRencana(
-          tgl(widget.hari), '${dua(jam.hour)}:${dua(jam.minute)}', judul);
+      await DataService.i.tambahRencana(tgl(widget.hari), hasil.$2, hasil.$1);
       await _muat();
       NotifService.i.sinkron();
     } catch (_) {
@@ -296,6 +258,68 @@ class _DaftarRencanaState extends State<DaftarRencana> {
         padding: const EdgeInsets.all(20),
         children: isi,
       ),
+    );
+  }
+}
+
+
+/// Dialog tambah kegiatan. Kolom isiannya dimiliki dan dibuang oleh dialog ini
+/// sendiri, supaya tidak dibuang saat dialog masih dianimasikan menutup.
+class _DialogTambah extends StatefulWidget {
+  const _DialogTambah();
+
+  @override
+  State<_DialogTambah> createState() => _DialogTambahState();
+}
+
+class _DialogTambahState extends State<_DialogTambah> {
+  final _judul = TextEditingController();
+  TimeOfDay _jam = const TimeOfDay(hour: 8, minute: 0);
+
+  @override
+  void dispose() {
+    _judul.dispose();
+    super.dispose();
+  }
+
+  void _simpan() {
+    final j = _judul.text.trim();
+    if (j.isEmpty) return;
+    Navigator.of(context).pop((j, '${dua(_jam.hour)}:${dua(_jam.minute)}'));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Tambah kegiatan'),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _judul,
+            autofocus: true,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => _simpan(),
+            decoration: const InputDecoration(hintText: 'Nama kegiatan'),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final t = await showTimePicker(context: context, initialTime: _jam);
+              if (t != null && mounted) setState(() => _jam = t);
+            },
+            icon: const Icon(Icons.schedule_rounded),
+            label: Text('${dua(_jam.hour)}:${dua(_jam.minute)}'),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Batal')),
+        TextButton(onPressed: _simpan, child: const Text('Simpan')),
+      ],
     );
   }
 }

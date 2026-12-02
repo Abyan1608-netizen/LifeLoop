@@ -36,6 +36,7 @@ a) `android/app/build.gradle` (atau `build.gradle.kts`): di `compileOptions` tam
 
 b) `android/app/src/main/AndroidManifest.xml`, sebelum `<application>`:
 ```xml
+<uses-permission android:name="android.permission.INTERNET"/>
 <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 ```
@@ -71,6 +72,17 @@ flutter run \
 Tanpa kedua kunci itu aplikasi hanya menampilkan petunjuk. Pakai anon key saja; jangan pernah memakai service role key di aplikasi atau meng-commit kunci.
 
 Catatan: kode ini ditulis tanpa bisa dikompilasi, jadi bila ada galat, kirim teksnya agar diperbaiki.
+
+## Membagikan ke pelanggan (file APK)
+
+Izin INTERNET wajib ada di `AndroidManifest.xml` (di mode debug sudah otomatis, di versi rilis tidak). Lalu:
+
+```bash
+flutter build apk --release \
+  --dart-define=SUPABASE_URL=https://xxxx.supabase.co \
+  --dart-define=SUPABASE_ANON_KEY=kunci-publishable
+```
+Hasilnya: `build/app/outputs/flutter-apk/app-release.apk`. Unggah ke Google Drive atau kirim lewat WhatsApp. Pelanggan membuka file itu di HP Android dan mengizinkan "pasang dari sumber tidak dikenal". Untuk Google Play nanti dibutuhkan penandatanganan rilis dan akun pengembang.
 
 ## Struktur
 
