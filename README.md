@@ -4,7 +4,7 @@ Aplikasi Android untuk belajar (ringkas, kartu hafalan, kuis dengan AI) dan meng
 
 ## Status
 
-Sudah ada: Masuk dan Daftar (email dan Google), Hari Ini, Jadwal (bangun sampai tidur), Belajar (materi, ringkasan dan kartu hafalan dengan AI, ulasan berjarak), Capaian (Berhasil, Sebagian, Belum, Dilewati, streak, lencana), timer Pomodoro, kejutan perayaan, pesan semangat sesuai gaya, pengingat di HP, Profil dengan semua pengaturan, dan dua tema warna.
+Sudah ada: Masuk dan Daftar (email), Hari Ini, Jadwal (bangun sampai tidur), Belajar (materi, ringkasan dan kartu hafalan dengan AI, ulasan berjarak), Capaian (Berhasil, Sebagian, Belum, Dilewati, streak, lencana), timer Pomodoro, kejutan perayaan, pesan semangat sesuai gaya, pengingat di HP, Profil dengan semua pengaturan, dan dua tema warna.
 Belum ada: kuis pilihan ganda (baru kartu hafalan), pengingat yang bisa diatur per kegiatan, mode gelap.
 
 ## Persiapan satu kali
@@ -30,7 +30,7 @@ supabase functions deploy ringkas
 flutter create . --platforms=android   # membuat folder android/ (lib/ tidak ditimpa)
 flutter pub get
 ```
-Lalu tiga penyesuaian untuk pengingat dan login Google:
+Lalu penyesuaian untuk pengingat:
 
 a) `android/app/build.gradle` (atau `build.gradle.kts`): di `compileOptions` tambahkan `coreLibraryDesugaringEnabled true` (di `.kts`: `isCoreLibraryDesugaringEnabled = true`), dan di `dependencies` tambahkan `coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'` (di `.kts`: `coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.0.4")`).
 
@@ -49,17 +49,6 @@ dan di dalam `<application>`:
   </intent-filter>
 </receiver>
 ```
-
-c) Login Google (boleh dilewati dulu): di `<activity>` tambahkan
-```xml
-<intent-filter>
-  <action android:name="android.intent.action.VIEW"/>
-  <category android:name="android.intent.category.DEFAULT"/>
-  <category android:name="android.intent.category.BROWSABLE"/>
-  <data android:scheme="io.supabase.lifeloop" android:host="login-callback"/>
-</intent-filter>
-```
-Di Supabase, Authentication, URL Configuration, tambahkan `io.supabase.lifeloop://login-callback/` ke Redirect URLs, lalu aktifkan provider Google.
 
 ## Menjalankan
 

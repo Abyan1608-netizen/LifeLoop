@@ -30,7 +30,7 @@ class _LifeLoopAppState extends State<LifeLoopApp> {
     super.initState();
     _diBeranda = AuthService.instance.sudahMasuk;
     // Satu-satunya tempat yang berpindah layar saat masuk atau keluar,
-    // jadi login email dan login Google berperilaku sama.
+    // jadi login dan daftar berperilaku sama.
     _langganan = AuthService.instance.perubahan.listen((state) {
       final nav = _nav.currentState;
       if (nav == null) return;

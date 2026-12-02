@@ -18,7 +18,6 @@ class AuthService {
 
   static const _url = String.fromEnvironment('SUPABASE_URL');
   static const _kunci = String.fromEnvironment('SUPABASE_ANON_KEY');
-  static const alamatKembali = 'io.supabase.lifeloop://login-callback/';
 
   static bool get terhubung => _url.isNotEmpty && _kunci.isNotEmpty;
 
@@ -54,19 +53,6 @@ class AuthService {
     } catch (_) {
       return const HasilDaftar(
           galat: 'Tidak bisa terhubung. Periksa koneksi internet.');
-    }
-  }
-
-  /// Membuka halaman Google di browser. Hasilnya diterima lewat [perubahan].
-  Future<String?> masukDenganGoogle() async {
-    try {
-      await _db.auth
-          .signInWithOAuth(OAuthProvider.google, redirectTo: alamatKembali);
-      return null;
-    } on AuthException catch (e) {
-      return _terjemah(e.message);
-    } catch (_) {
-      return 'Masuk dengan Google belum bisa dipakai.';
     }
   }
 

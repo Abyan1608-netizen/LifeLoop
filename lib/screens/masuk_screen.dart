@@ -121,27 +121,6 @@ class _MasukScreenState extends State<MasukScreen> {
                           : const Text('Masuk'),
                     ),
                     const SizedBox(height: 16),
-                    Row(
-                      children: [
-                        Expanded(child: Divider(color: p.pemisah, thickness: 2)),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Text('atau',
-                              style: TextStyle(fontWeight: FontWeight.w700)),
-                        ),
-                        Expanded(child: Divider(color: p.pemisah, thickness: 2)),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    OutlinedButton.icon(
-                      onPressed: _memproses
-                          ? null
-                          : () => _selesai(
-                              AuthService.instance.masukDenganGoogle),
-                      icon: const Icon(Icons.g_mobiledata_rounded, size: 32),
-                      label: const Text('Masuk dengan Google'),
-                    ),
-                    const SizedBox(height: 16),
                     Center(
                       child: Wrap(
                         crossAxisAlignment: WrapCrossAlignment.center,
